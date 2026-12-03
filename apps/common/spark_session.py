@@ -13,6 +13,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 def create_spark_session(
     app_name: str,
     master: str | None = None,
+    enable_kafka: bool = False,
 ) -> SparkSession:
 
     jars = [
@@ -29,10 +30,16 @@ def create_spark_session(
         "http://localhost:8333",
     )
 
-    spark = (
+    builder = (
         SparkSession.Builder()
         .appName(app_name)
-        .master(master or os.getenv("SPARK_MASTER", "local[2]"))
+        .master(
+            master
+            or os.getenv(
+                "SPARK_MASTER",
+                "local[2]",
+            )
+        )
         .config(
             "spark.jars",
             ",".join(str(jar) for jar in jars),
@@ -61,8 +68,19 @@ def create_spark_session(
             "spark.hadoop.fs.s3a.aws.credentials.provider",
             "org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider",
         )
-        .getOrCreate()
+        .config(
+            "spark.sql.shuffle.partitions",
+            os.getenv("SPARK_SHUFFLE_PARTITIONS", "4"),
+        )
     )
+
+    if enable_kafka:
+        builder = builder.config(
+            "spark.jars.packages",
+            os.environ["SPARK_KAFKA_PACKAGE"],
+        )
+
+    spark = builder.getOrCreate()
 
     spark.sparkContext.setLogLevel(os.getenv("SPARK_LOG_LEVEL", "WARN"))
 

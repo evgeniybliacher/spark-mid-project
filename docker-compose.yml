@@ -1,0 +1,234 @@
+name: spark-mid-project
+
+# ============================================================
+# COMMON SPARK CONFIGURATION
+# ============================================================
+
+x-spark: &spark
+  image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+
+  networks:
+    - telemetry
+
+  volumes:
+    - ./apps:/opt/project/apps
+    - ./runtime:/opt/project/runtime
+
+  environment:
+    SPARK_NO_DAEMONIZE: "true"
+
+services:
+
+  # ==========================================================
+  # SPARK MASTER
+  # ==========================================================
+
+  spark-master:
+    <<: *spark
+
+    hostname: spark-master
+
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - spark-master
+
+    ports:
+      - "7077:7077"
+      - "8080:8080"
+
+  # ==========================================================
+  # SPARK WORKER 1
+  # ==========================================================
+
+  spark-worker-1:
+    <<: *spark
+
+    hostname: spark-worker-1
+
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - --cores
+      - "1"
+      - --memory
+      - 1g
+      - spark://spark-master:7077
+
+    depends_on:
+      - spark-master
+
+    ports:
+      - "8081:8081"
+
+  # ==========================================================
+  # SPARK WORKER 2
+  # ==========================================================
+
+  spark-worker-2:
+    <<: *spark
+
+    hostname: spark-worker-2
+
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - --cores
+      - "1"
+      - --memory
+      - 1g
+      - spark://spark-master:7077
+
+    depends_on:
+      - spark-master
+
+    ports:
+      - "8082:8081"
+
+  # ==========================================================
+  # KAFKA (KRaft mode)
+  # ==========================================================
+
+  kafka:
+    image: apache/kafka:3.9.0
+
+    hostname: kafka
+
+    ports:
+      - "9092:9092"
+
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:29093
+
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+    networks:
+      - telemetry
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list
+      interval: 10s
+      timeout: 10s
+      retries: 15
+
+  # ==========================================================
+  # KAFKA TOPIC INITIALIZATION
+  # ==========================================================
+
+  kafka-init:
+    image: apache/kafka:3.9.0
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+    entrypoint:
+      - /bin/sh
+      - -ec
+
+    command:
+      - |
+        for topic in sensors-sample samples-enriched alert-data anomaly-alerts; do
+          /opt/kafka/bin/kafka-topics.sh \
+            --bootstrap-server kafka:29092 \
+            --create \
+            --if-not-exists \
+            --topic "$$topic" \
+            --partitions 2 \
+            --replication-factor 1
+        done
+
+    networks:
+      - telemetry
+
+  # ==========================================================
+  # KAFKA UI
+  # ==========================================================
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+
+    ports:
+      - "8090:8080"
+
+    environment:
+      KAFKA_CLUSTERS_0_NAME: telemetry
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+    networks:
+      - telemetry
+
+  # ==========================================================
+  # SEAWEEDFS (S3-compatible object storage)
+  # ==========================================================
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+
+    hostname: seaweedfs
+
+    command: ["mini", "-dir=/data"]
+
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-sparkadmin}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-sparksecret}
+      S3_BUCKET: ${S3_BUCKET:-spark}
+
+    ports:
+      - "127.0.0.1:8333:8333"
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9333:9333"
+
+    volumes:
+      - seaweedfs-data:/data
+
+    networks:
+      - telemetry
+
+# ============================================================
+# NETWORKS
+# ============================================================
+
+networks:
+  telemetry:
+    name: spark-mid-project-network
+    driver: bridge
+
+# ============================================================
+# PERSISTENT VOLUMES
+# ============================================================
+
+volumes:
+  kafka-data:
+  seaweedfs-data:
