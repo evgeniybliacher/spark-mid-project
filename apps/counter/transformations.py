@@ -1,3 +1,36 @@
+"""
+Alert Analytics Transformations
+================================
+
+Provides stateful Spark transformations for calculating
+real-time vehicle alert statistics.
+
+Responsibilities:
+    - Deserialize alert events from multiple Kafka topics.
+    - Validate incoming alert records.
+    - Normalize vehicle color names.
+    - Apply event-time watermarks.
+    - Group events into sliding time windows.
+    - Calculate analytical metrics.
+
+Calculated metrics:
+    - Total number of alert records.
+    - Number of black vehicle alerts.
+    - Number of white vehicle alerts.
+    - Number of silver vehicle alerts.
+    - Maximum recorded speed.
+    - Maximum recorded gear.
+    - Maximum recorded RPM.
+
+Default window configuration:
+    Window duration: 15 minutes.
+    Slide duration: 1 minute.
+    Watermark duration: 2 minutes.
+
+Implementation:
+    Uses stateful Spark Structured Streaming aggregations.
+"""
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 

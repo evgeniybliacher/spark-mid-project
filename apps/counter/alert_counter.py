@@ -1,29 +1,59 @@
+"""
+AlertCounter Application
+========================
+
+Calculates real-time analytical statistics from vehicle
+alert events using Spark Structured Streaming.
+
+Processing flow:
+    Kafka -> Deserialize -> Validate -> Aggregate -> Console
+
+Responsibilities:
+    - Initialize a Kafka-enabled Spark session.
+    - Subscribe to multiple alert Kafka topics.
+    - Validate and normalize incoming alert events.
+    - Calculate event-time windowed aggregations.
+    - Display analytical results in the console.
+    - Manage streaming checkpoints and query lifecycle.
+
+Input Kafka topics:
+    - alert-data
+    - anomaly-alerts
+
+Output:
+    Console streaming sink.
+
+Default aggregation window:
+    15 minutes.
+
+Checkpoint:
+    runtime/checkpoints/alert-counter
+
+Execution mode:
+    Stateful Spark Structured Streaming.
+"""
+
 import logging
 import os
-
 from pathlib import Path
 from typing import cast
 
 from pyspark.sql.streaming import StreamingQuery
 
-from apps.common.spark_session import create_spark_session
-
-from apps.common.kafka_stream import (
-    StartingOffsets,
-    read_kafka_stream,
-)
-
 from apps.common.console_stream import (
     OutputMode,
     write_console_stream,
 )
-
+from apps.common.kafka_stream import (
+    StartingOffsets,
+    read_kafka_stream,
+)
+from apps.common.spark_session import create_spark_session
 from apps.counter.transformations import (
+    aggregate_alerts,
     deserialize_alert_events,
     validate_alert_events,
-    aggregate_alerts,
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +80,6 @@ def main() -> None:
     query: StreamingQuery | None = None
 
     try:
-
         # 1. Load configuration
 
         input_topics = [
@@ -58,14 +87,9 @@ def main() -> None:
             os.environ["KAFKA_ANOMALY_TOPIC"],
         ]
 
-        checkpoint_path = str(
-            PROJECT_ROOT
-            / os.environ["COUNTER_CHECKPOINT_PATH"]
-        )
+        checkpoint_path = str(PROJECT_ROOT / os.environ["COUNTER_CHECKPOINT_PATH"])
 
-        trigger_seconds = int(
-            os.getenv("COUNTER_TRIGGER_SECONDS", "10")
-        )
+        trigger_seconds = int(os.getenv("COUNTER_TRIGGER_SECONDS", "10"))
 
         window_duration = os.getenv(
             "COUNTER_WINDOW_DURATION",
@@ -93,14 +117,10 @@ def main() -> None:
         )
 
         if offsets not in ("earliest", "latest"):
-            raise ValueError(
-                f"Invalid starting offsets: {offsets}"
-            )
+            raise ValueError(f"Invalid starting offsets: {offsets}")
 
         if output_mode not in ("append", "update", "complete"):
-            raise ValueError(
-                f"Invalid output mode: {output_mode}"
-            )
+            raise ValueError(f"Invalid output mode: {output_mode}")
 
         # 2. Read both Kafka topics
 
@@ -115,15 +135,11 @@ def main() -> None:
 
         # 3. Deserialize JSON
 
-        events_df = deserialize_alert_events(
-            kafka_df
-        )
+        events_df = deserialize_alert_events(kafka_df)
 
         # 4. Validate events
 
-        valid_events_df = validate_alert_events(
-            events_df
-        )
+        valid_events_df = validate_alert_events(events_df)
 
         # 5. Calculate window aggregations
 
@@ -160,11 +176,9 @@ def main() -> None:
         query.awaitTermination()
 
     except KeyboardInterrupt:
-
         logger.info("Stopping AlertCounter")
 
     finally:
-
         if query is not None and query.isActive:
             query.stop()
 
