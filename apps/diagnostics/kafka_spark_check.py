@@ -1,3 +1,19 @@
+"""
+Spark Kafka Integration Diagnostics
+===================================
+
+Verifies integration between Apache Spark and Apache Kafka.
+
+Purpose:
+    Detect Kafka connectivity and Spark connector
+    configuration problems before streaming execution.
+
+Components:
+    - Apache Spark.
+    - Apache Kafka.
+    - Spark SQL Kafka connector.
+"""
+
 import os
 
 from apps.common.spark_session import create_spark_session
@@ -12,8 +28,7 @@ def main() -> None:
 
     try:
         df = (
-            spark.read
-            .format("kafka")
+            spark.read.format("kafka")
             .option(
                 "kafka.bootstrap.servers",
                 os.environ["KAFKA_BOOTSTRAP_SERVERS"],

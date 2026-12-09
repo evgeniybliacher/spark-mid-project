@@ -1,3 +1,20 @@
+"""
+Vehicle Lookup Diagnostics
+==========================
+
+Verifies the vehicle reference dataset used by the
+DataEnrichment application.
+
+Responsibilities:
+    - Load vehicle reference dimensions.
+    - Build the unified vehicle lookup DataFrame.
+    - Inspect enriched vehicle reference attributes.
+
+Purpose:
+    Detect dimension data and lookup problems before
+    starting telemetry enrichment.
+"""
+
 from pyspark.sql import functions as F
 
 from apps.common.spark_session import create_spark_session
@@ -50,9 +67,7 @@ def main() -> None:
         if invalid_count > 0:
             invalid_df.show(truncate=False)
 
-            raise ValueError(
-                "Car lookup contains incomplete dimensions"
-            )
+            raise ValueError("Car lookup contains incomplete dimensions")
 
         print("\n=== EXECUTION PLAN ===")
 

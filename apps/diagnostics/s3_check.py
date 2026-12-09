@@ -1,3 +1,18 @@
+"""
+S3 Connectivity Diagnostics
+===========================
+
+Verifies connectivity between the Python application
+environment and S3-compatible object storage.
+
+Purpose:
+    Detect storage connectivity, authentication, and
+    configuration problems before pipeline execution.
+
+Implementation:
+    Uses the boto3 S3 client.
+"""
+
 import boto3
 
 from apps.common.config import s3_config
