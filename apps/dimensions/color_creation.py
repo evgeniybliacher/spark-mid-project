@@ -1,3 +1,24 @@
+"""
+Car Color Dimension Creation
+============================
+
+Creates the reference dataset containing supported vehicle colors.
+
+Responsibilities:
+    - Define vehicle color identifiers and names.
+    - Create a Spark DataFrame using an explicit schema.
+    - Persist the car color dimension in object storage.
+
+Output:
+    s3a://spark/data/dims/car_colors
+
+Output format:
+    Parquet.
+
+Execution mode:
+    Batch.
+"""
+
 import os
 
 from apps.common.spark_session import create_spark_session

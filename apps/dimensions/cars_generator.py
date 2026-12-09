@@ -1,3 +1,31 @@
+"""
+Car Dimension Generator
+=======================
+
+Generates a synthetic vehicle fleet using existing car model
+and color reference datasets.
+
+Responsibilities:
+    - Load car model and color dimensions.
+    - Generate unique vehicle identifiers.
+    - Generate synthetic driver identifiers.
+    - Assign vehicle models and colors.
+    - Persist the generated vehicle dimension.
+
+Inputs:
+    s3a://spark/data/dims/car_models
+    s3a://spark/data/dims/car_colors
+
+Output:
+    s3a://spark/data/dims/cars
+
+Output format:
+    Parquet.
+
+Execution mode:
+    Batch.
+"""
+
 import os
 import random
 

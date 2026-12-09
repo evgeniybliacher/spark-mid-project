@@ -1,3 +1,25 @@
+"""
+Car Model Dimension Creation
+============================
+
+Creates the reference dataset containing supported vehicle
+manufacturers and models.
+
+Responsibilities:
+    - Define vehicle model reference records.
+    - Create a Spark DataFrame using an explicit schema.
+    - Persist the car model dimension in object storage.
+
+Output:
+    s3a://spark/data/dims/car_models
+
+Output format:
+    Parquet.
+
+Execution mode:
+    Batch.
+"""
+
 import os
 
 from apps.common.spark_session import create_spark_session
