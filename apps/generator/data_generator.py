@@ -1,3 +1,34 @@
+"""
+DataGenerator Application
+=========================
+
+Simulates a fleet of vehicles continuously producing
+real-time sensor measurements.
+
+Responsibilities:
+    - Load vehicle identifiers from the car dimension.
+    - Generate telemetry events for every vehicle.
+    - Serialize events into JSON messages.
+    - Publish events to Apache Kafka.
+    - Maintain a configurable generation interval.
+    - Flush pending Kafka messages during shutdown.
+
+Input:
+    s3a://spark/data/dims/cars
+
+Output Kafka topic:
+    sensors-sample
+
+Message format:
+    JSON.
+
+Default generation interval:
+    One second.
+
+Execution mode:
+    Continuous.
+"""
+
 import logging
 import os
 import time

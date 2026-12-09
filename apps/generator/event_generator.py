@@ -1,3 +1,25 @@
+"""
+Synthetic Telemetry Event Generator
+===================================
+
+Generates synthetic vehicle sensor measurements for the
+car telemetry streaming platform.
+
+Responsibilities:
+    - Generate unique event identifiers.
+    - Generate UTC event timestamps.
+    - Generate randomized vehicle sensor measurements.
+    - Generate individual events and event batches.
+
+Generated sensor ranges:
+    - Speed: 0-200 km/h.
+    - RPM: 0-8000.
+    - Gear: 1-7.
+
+Output:
+    SensorEvent objects.
+"""
+
 import random
 from datetime import UTC, datetime
 from uuid import uuid4
