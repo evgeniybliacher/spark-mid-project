@@ -1,3 +1,36 @@
+from errno import WSAEDQUOT
+
+"""
+DataEnrichment Application
+==========================
+
+Processes raw vehicle telemetry events and enriches them
+with descriptive vehicle and driver information.
+
+Processing flow:
+    Kafka -> Deserialize -> Validate -> Enrich -> Kafka
+
+Responsibilities:
+    - Initialize a Kafka-enabled Spark session.
+    - Load and cache vehicle reference data.
+    - Consume raw telemetry events from Kafka.
+    - Apply validation and enrichment transformations.
+    - Calculate expected vehicle gear.
+    - Publish enriched events to Kafka.
+    - Manage streaming checkpoints and query lifecycle.
+
+Input Kafka topic:
+    sensors-sample
+
+Output Kafka topic:
+    samples-enriched
+
+Checkpoint:
+    runtime/checkpoints/data-enrichment
+
+Execution mode:
+    Spark Structured Streaming.
+"""
 import logging
 import os
 from pathlib import Path
@@ -5,23 +38,19 @@ from typing import cast
 
 from pyspark.sql.streaming import StreamingQuery
 
-from apps.common.spark_session import create_spark_session
-
 from apps.common.kafka_stream import (
     StartingOffsets,
     read_kafka_stream,
     serialize_to_kafka,
     write_kafka_stream,
 )
-
+from apps.common.spark_session import create_spark_session
 from apps.enrichment.dimensions import load_car_lookup
-
 from apps.enrichment.transformations import (
     deserialize_sensor_events,
-    validate_sensor_events,
     enrich_sensor_events,
+    validate_sensor_events,
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -49,19 +78,13 @@ def main() -> None:
     car_lookup_df = None
 
     try:
-
         input_topic = os.environ["KAFKA_SENSORS_TOPIC"]
 
         output_topic = os.environ["KAFKA_ENRICHED_TOPIC"]
 
-        checkpoint_path = str(
-            PROJECT_ROOT
-            / os.environ["ENRICHMENT_CHECKPOINT_PATH"]
-        )
+        checkpoint_path = str(PROJECT_ROOT / os.environ["ENRICHMENT_CHECKPOINT_PATH"])
 
-        trigger_seconds = int(
-            os.getenv("ENRICHMENT_TRIGGER_SECONDS", "5")
-        )
+        trigger_seconds = int(os.getenv("ENRICHMENT_TRIGGER_SECONDS", "5"))
 
         offsets = os.getenv(
             "ENRICHMENT_STARTING_OFFSETS",
@@ -69,9 +92,7 @@ def main() -> None:
         )
 
         if offsets not in ("earliest", "latest"):
-            raise ValueError(
-                f"Invalid starting offsets: {offsets}"
-            )
+            raise ValueError(f"Invalid starting offsets: {offsets}")
 
         # 1. Load static dimensions
 
@@ -137,11 +158,9 @@ def main() -> None:
         query.awaitTermination()
 
     except KeyboardInterrupt:
-
         logger.info("Stopping DataEnrichment")
 
     finally:
-
         if query is not None and query.isActive:
             query.stop()
 

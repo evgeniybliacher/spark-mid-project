@@ -1,3 +1,32 @@
+"""
+Vehicle Dimension Lookup
+========================
+
+Provides reference data required for enriching incoming
+vehicle telemetry events.
+
+Responsibilities:
+    - Load vehicle, model, and color dimensions.
+    - Join dimension datasets using reference identifiers.
+    - Build a unified vehicle lookup DataFrame.
+    - Provide descriptive vehicle and driver attributes.
+
+Inputs:
+    s3a://spark/data/dims/cars
+    s3a://spark/data/dims/car_models
+    s3a://spark/data/dims/car_colors
+
+Output attributes:
+    - car_id
+    - driver_id
+    - brand_name
+    - model_name
+    - color_name
+
+Implementation:
+    Uses Spark DataFrame joins and broadcast optimization.
+"""
+
 import os
 
 from pyspark.sql import DataFrame, SparkSession

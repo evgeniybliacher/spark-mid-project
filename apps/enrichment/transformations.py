@@ -1,3 +1,25 @@
+"""
+Telemetry Enrichment Transformations
+====================================
+
+Provides Spark DataFrame transformations for processing
+and enriching raw vehicle telemetry events.
+
+Responsibilities:
+    - Deserialize incoming Kafka JSON messages.
+    - Validate required event attributes.
+    - Validate vehicle sensor measurement ranges.
+    - Enrich events with vehicle reference data.
+    - Calculate the expected vehicle gear.
+    - Select the enriched event output attributes.
+
+Business rules:
+    expected_gear = round(speed / 30)
+
+Implementation:
+    Uses Spark DataFrame API and built-in Spark SQL functions.
+"""
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
