@@ -1,3 +1,23 @@
+"""
+S3 Storage Utilities
+====================
+
+Provides reusable functions for reading and writing Spark DataFrames
+using S3-compatible object storage.
+
+Responsibilities:
+    - Load datasets from S3-compatible storage.
+    - Persist DataFrames in configurable file formats.
+    - Support configurable write modes.
+    - Validate S3A storage paths.
+
+Default file format:
+    Parquet.
+
+Storage protocol:
+    s3a://
+"""
+
 from typing import Literal
 
 from pyspark.sql import DataFrame, SparkSession

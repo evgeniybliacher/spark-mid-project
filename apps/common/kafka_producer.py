@@ -1,3 +1,20 @@
+"""
+Kafka Producer Utilities
+========================
+
+Provides reusable Kafka producer functionality for publishing
+messages to the telemetry event streaming platform.
+
+Responsibilities:
+    - Initialize and configure Kafka producers.
+    - Publish messages with optional partition keys.
+    - Process message delivery callbacks.
+    - Flush pending messages before application shutdown.
+
+Implementation:
+    Uses the confluent-kafka Python client.
+"""
+
 import logging
 import os
 

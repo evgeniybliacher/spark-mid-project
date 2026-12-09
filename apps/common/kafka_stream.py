@@ -1,3 +1,21 @@
+"""
+Spark Kafka Streaming Utilities
+===============================
+
+Provides reusable abstractions for integrating Spark Structured
+Streaming with Apache Kafka.
+
+Responsibilities:
+    - Read streaming data from one or multiple Kafka topics.
+    - Configure Kafka bootstrap servers and starting offsets.
+    - Serialize DataFrame records into Kafka-compatible messages.
+    - Write streaming DataFrames to Kafka topics.
+    - Configure checkpoint locations and processing triggers.
+
+Implementation:
+    Uses the Spark Structured Streaming Kafka connector.
+"""
+
 import os
 from typing import Literal
 

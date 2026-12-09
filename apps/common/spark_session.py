@@ -1,3 +1,23 @@
+"""
+Spark Session Factory
+=====================
+
+Provides centralized configuration and initialization of Spark sessions
+for the car telemetry data processing platform.
+
+Responsibilities:
+    - Initialize Spark sessions.
+    - Configure Spark execution parameters.
+    - Configure S3-compatible storage connectivity.
+    - Load external Hadoop and AWS SDK dependencies.
+    - Enable Kafka integration when required.
+    - Configure Spark logging and shuffle partitions.
+
+Used by:
+    Dimension applications, data generator, streaming applications,
+    and infrastructure diagnostics.
+"""
+
 import os
 from pathlib import Path
 
